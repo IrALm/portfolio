@@ -15,7 +15,7 @@
               <dl class="brief-grid">
                 <div class="brief-item"><dt>PROBLÈME</dt><dd>Gérer une location de l'annonce à la quittance, dans deux pays aux règles différentes : la France et la RDC.</dd></div>
                 <div class="brief-item"><dt>CE QUE J&#39;AI CONSTRUIT</dt><dd>Le back-end : un monolithe modulaire Spring Boot 3 / Java 21 où le pays du bien pilote les champs, les devises, les baux et les notifications. Côté front Angular 20, le passage en PWA installable et consultable hors ligne.</dd></div>
-                <div class="brief-item"><dt>RÉSULTAT</dt><dd>En production, lancement en cours. Plus de 880 tests côté API, lancés à chaque push.</dd></div>
+                <div class="brief-item"><dt>RÉSULTAT</dt><dd>En production, lancement en cours. Plus de 1&nbsp;000 tests côté API, lancés à chaque push.</dd></div>
               </dl>
             </div>
 
@@ -76,7 +76,7 @@
                       <ul class="spec-sub">
                         <li><strong>Back</strong> : Spring Boot 3 / Java 21, modules authentification, biens, baux, messagerie, notifications, e-mails, stockage et back-office ; DTO générés par MapStruct.</li>
                         <li><strong>Front</strong> : Angular 20 en composants autonomes, état géré par Signals et services, sans NgRx ni bibliothèque de composants ; navigation construite à partir des biens possédés et des logements loués, pas d'un rôle ; application installable (PWA) et consultable hors ligne.</li>
-                        <li><strong>Données</strong> : PostgreSQL + PostGIS, schéma versionné par 55 migrations Flyway et vérifié par Hibernate au démarrage.</li>
+                        <li><strong>Données</strong> : PostgreSQL + PostGIS, schéma versionné par 56 migrations Flyway et vérifié par Hibernate au démarrage.</li>
                         <li><strong>Cache</strong> : Redis pour le géocodage, les commerces proches et les compteurs de tentatives ; l'application démarre et fonctionne même si Redis est indisponible.</li>
                         <li><strong>Stockage</strong> : client S3 indépendant du fournisseur (SDK AWS v2) : RustFS, MinIO ou un S3 managé se changent par simple configuration.</li>
                         <li><strong>Temps réel</strong> : WebSocket STOMP intégré au monolithe, choix argumenté plutôt qu'un service de messagerie séparé.</li>
@@ -149,7 +149,7 @@
                   </div>
                   <div class="spec-row">
                     <span class="spec-label">QUALITÉ</span>
-                    <div class="spec-value">Plus de 880 tests côté API, lancés à chaque push par GitHub Actions.
+                    <div class="spec-value">Plus de 1&nbsp;000 tests côté API, lancés à chaque push par GitHub Actions.
                       <ul class="spec-sub">
                         <li><strong>Unitaires</strong> : JUnit 5 et Mockito sur les services, les validateurs et les règles par pays.</li>
                         <li><strong>Intégration</strong> : sur de vrais services : PostgreSQL + PostGIS, stockage S3 (RustFS), serveur SMTP (GreenMail) et Redis.</li>
@@ -161,7 +161,7 @@
                   </div>
                   <div class="spec-row">
                     <span class="spec-label">EXPLOITATION</span>
-                    <div class="spec-value">Une application prête à être déployée en conteneur et surveillée.
+                    <div class="spec-value">Une application déployée en conteneurs et surveillée (détail plus bas : déploiement, livraison continue et sécurité).
                       <ul class="spec-sub">
                         <li><strong>Docker</strong> : image en plusieurs étapes, sans droits root, versions figées, sonde de santé et arrêt propre qui laisse finir les requêtes.</li>
                         <li><strong>Observabilité</strong> : Sentry (erreurs et traces, sans données personnelles), Spring Actuator, alerte sur un e-mail critique en échec.</li>
@@ -182,7 +182,7 @@
                     </div>
                   </div>
                 </div>
-                <a href="https://kupanga.lespacelibellule.com/" target="_blank" rel="noopener" class="btn btn-primary">Voir en ligne ↗</a>
+                <a href="https://kupanga-immo.com/" target="_blank" rel="noopener" class="btn btn-primary">Voir en ligne ↗</a>
 
                 <div class="tech-stack">
                   <div class="featured-block-title">TECHNOLOGIES</div>
@@ -756,6 +756,200 @@
               </ul>
               <figcaption class="archi-caption">Chaque e-mail est enregistré dans la même transaction que l'action qui le déclenche, puis envoyé par la file avec de nouveaux essais. Les fichiers privés ne transitent pas par l'API : le front les lit avec une URL présignée de courte durée.</figcaption>
             </figure>
+
+            <figure class="archi">
+              <div class="featured-block-title">DÉPLOIEMENT</div>
+              <div class="archi-scroll">
+                <svg viewBox="0 0 860 490" role="img" aria-labelledby="deploi-titre deploi-desc">
+                  <title id="deploi-titre">Schéma de déploiement de Kupanga</title>
+                  <desc id="deploi-desc">Les utilisateurs passent par Cloudflare, qui seul peut joindre le serveur. Sur le VPS OVHcloud, un pare-feu n'ouvre le port 443 qu'aux adresses de Cloudflare, puis Caddy vérifie le certificat client de Cloudflare et répartit vers le front nginx et l'API Spring Boot. L'API utilise PostgreSQL avec PostGIS, Redis et un stockage S3 RustFS, tous sur un réseau Docker interne. Caddy sert aussi les fichiers en lecture seule. À droite, GitHub Actions livre par SSH avec une clé limitée, l'API envoie ses e-mails par Brevo et ses erreurs à Sentry, et la surveillance du serveur prévient par healthchecks.io et UptimeRobot.</desc>
+                  <defs>
+                    <marker id="deploi-f-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-client" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="deploi-f-securite" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-securite" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="deploi-f-donnee" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-donnee" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="deploi-f-externe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-externe" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="deploi-f-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-direct" d="M0,0 L10,5 L0,10 z"/></marker>
+                  </defs>
+
+                  <!-- Titres de colonnes -->
+                  <text class="col-label" x="20" y="52">INTERNET</text>
+                  <text class="col-label col-label--externe" x="640" y="52">SERVICES EXTERNES</text>
+
+                  <!-- Zone du serveur -->
+                  <rect class="zone" x="210" y="36" width="400" height="440" rx="12"/>
+                  <text class="zone-label" x="410" y="464" text-anchor="middle">VPS OVHCLOUD · FRANCFORT · DOCKER COMPOSE</text>
+
+                  <!-- Liens -->
+                  <path class="lien lien--client" d="M95,126 V170" marker-end="url(#deploi-f-client)"/>
+                  <text class="lien-label" x="103" y="152">HTTPS</text>
+                  <path class="lien lien--securite" d="M170,232 H192 V85 H228" marker-end="url(#deploi-f-securite)"/>
+                  <text class="lien-label" x="181" y="250" text-anchor="middle">443</text>
+                  <path class="lien lien--securite" d="M410,110 V128" marker-end="url(#deploi-f-securite)"/>
+                  <path class="lien lien--securite" d="M315,180 V208" marker-end="url(#deploi-f-securite)"/>
+                  <path class="lien lien--securite" d="M500,180 V208" marker-end="url(#deploi-f-securite)"/>
+                  <path class="lien lien--donnee" d="M500,265 V285 M285,285 H530 M285,285 V303" marker-end="url(#deploi-f-donnee)"/>
+                  <path class="lien lien--donnee" d="M405,285 V303" marker-end="url(#deploi-f-donnee)"/>
+                  <path class="lien lien--donnee" d="M530,285 V303" marker-end="url(#deploi-f-donnee)"/>
+                  <path class="lien lien--direct" d="M590,165 H600 V330 H592" marker-end="url(#deploi-f-direct)"/>
+                  <path class="lien lien--externe" d="M638,90 H592" marker-end="url(#deploi-f-externe)"/>
+                  <text class="lien-label" x="615" y="82" text-anchor="middle">SSH</text>
+                  <path class="lien lien--externe" d="M580,237 H620 V175 H638" marker-end="url(#deploi-f-externe)"/>
+                  <path class="lien lien--externe" d="M620,237 V245 H638" marker-end="url(#deploi-f-externe)"/>
+                  <path class="lien lien--externe" d="M590,412 H624 V315 H638" marker-end="url(#deploi-f-externe)"/>
+
+                  <!-- Internet -->
+                  <g class="noeud noeud--client"><rect x="20" y="66" width="150" height="60" rx="10"/><text x="95" y="92" text-anchor="middle">Utilisateurs</text><text class="sous" x="95" y="110" text-anchor="middle">navigateur · PWA</text></g>
+                  <g class="noeud noeud--securite"><rect x="20" y="172" width="150" height="120" rx="10"/><text x="95" y="210" text-anchor="middle">Cloudflare</text><text class="sous" x="95" y="230" text-anchor="middle">DNS · proxy · TLS</text><text class="sous" x="95" y="246" text-anchor="middle">HSTS · Full (strict)</text><text class="sous" x="95" y="262" text-anchor="middle">IP du serveur masquée</text></g>
+
+                  <!-- Serveur -->
+                  <g class="noeud noeud--securite"><rect x="230" y="60" width="360" height="50" rx="10"/><text x="410" y="82" text-anchor="middle">Pare-feu DOCKER-USER</text><text class="sous" x="410" y="98" text-anchor="middle">443 : adresses Cloudflare seulement · SSH par clé</text></g>
+                  <g class="noeud noeud--securite"><rect x="230" y="130" width="360" height="50" rx="10"/><text x="410" y="152" text-anchor="middle">Caddy</text><text class="sous" x="410" y="168" text-anchor="middle">certificat client Cloudflare · tailles limitées</text></g>
+                  <g class="noeud noeud--app"><rect x="230" y="210" width="170" height="55" rx="10"/><text x="315" y="234" text-anchor="middle">Front Angular</text><text class="sous" x="315" y="251" text-anchor="middle">nginx non root · CSP</text></g>
+                  <g class="noeud noeud--app"><rect x="420" y="210" width="160" height="55" rx="10"/><text x="500" y="234" text-anchor="middle">API Spring Boot</text><text class="sous" x="500" y="251" text-anchor="middle">non root · 900 Mo max</text></g>
+                  <g class="noeud noeud--donnee"><rect x="230" y="305" width="110" height="55" rx="10"/><text x="285" y="329" text-anchor="middle">PostgreSQL</text><text class="sous" x="285" y="346" text-anchor="middle">+ PostGIS</text></g>
+                  <g class="noeud noeud--donnee"><rect x="350" y="305" width="110" height="55" rx="10"/><text x="405" y="329" text-anchor="middle">Redis</text><text class="sous" x="405" y="346" text-anchor="middle">mot de passe</text></g>
+                  <g class="noeud noeud--donnee"><rect x="470" y="305" width="120" height="55" rx="10"/><text x="530" y="329" text-anchor="middle">Stockage S3</text><text class="sous" x="530" y="346" text-anchor="middle">RustFS · privé</text></g>
+                  <g class="noeud noeud--securite"><rect x="230" y="390" width="360" height="45" rx="10"/><text x="410" y="410" text-anchor="middle">Surveillance locale</text><text class="sous" x="410" y="425" text-anchor="middle">disque · mémoire · conteneurs · pare-feu (10 min) · fail2ban</text></g>
+
+                  <!-- Services externes -->
+                  <g class="noeud noeud--externe"><rect x="640" y="62" width="200" height="56" rx="10"/><text x="656" y="85">GitHub Actions</text><text class="sous" x="656" y="102">images ghcr.io · clé SSH limitée</text></g>
+                  <g class="noeud noeud--externe"><rect x="640" y="150" width="200" height="50" rx="10"/><text x="656" y="171">Brevo</text><text class="sous" x="656" y="187">SMTP · SPF, DKIM, DMARC</text></g>
+                  <g class="noeud noeud--externe"><rect x="640" y="220" width="200" height="50" rx="10"/><text x="656" y="241">Sentry (UE)</text><text class="sous" x="656" y="257">erreurs · jetons masqués</text></g>
+                  <g class="noeud noeud--externe"><rect x="640" y="290" width="200" height="50" rx="10"/><text x="656" y="311">healthchecks.io · UptimeRobot</text><text class="sous" x="656" y="327">alertes par e-mail</text></g>
+                  <g class="noeud noeud--externe"><rect x="640" y="380" width="200" height="50" rx="10"/><text x="656" y="401">OVHcloud</text><text class="sous" x="656" y="417">sauvegarde du serveur</text></g>
+                </svg>
+              </div>
+              <ul class="archi-legende">
+                <li><span class="pastille pastille--client"></span>Utilisateurs</li>
+                <li><span class="pastille pastille--securite"></span>Protection</li>
+                <li><span class="pastille pastille--app"></span>Application</li>
+                <li><span class="pastille pastille--donnee"></span>Données</li>
+                <li><span class="pastille pastille--externe"></span>Services externes</li>
+                <li><span class="pastille pastille--direct"></span>Fichiers en lecture seule</li>
+              </ul>
+              <figcaption class="archi-caption">Un seul serveur, sept conteneurs avec chacun un plafond de mémoire. Le serveur ne répond qu'à Cloudflare, en deux verrous : le pare-feu filtre les adresses, Caddy exige le certificat client de Cloudflare. Base, cache et stockage ne sont joignables que par le réseau Docker interne ; les photos et PDF sont servis en lecture seule, par liens signés pour les documents privés.</figcaption>
+            </figure>
+
+            <figure class="archi">
+              <div class="featured-block-title">LIVRAISON CONTINUE</div>
+              <div class="archi-scroll">
+                <svg viewBox="0 0 860 360" role="img" aria-labelledby="cd-titre cd-desc">
+                  <title id="cd-titre">Chaîne de livraison de Kupanga</title>
+                  <desc id="cd-desc">Le développeur pousse une étiquette de version. GitHub Actions lance les tests, contrôle que l'étiquette désigne un commit de main et une version jamais publiée, construit l'image et la publie sur ghcr.io, attend une validation manuelle, puis se connecte au serveur en SSH avec une clé qui ne peut lancer qu'une commande. Sur le serveur, le script de mise en service démarre la nouvelle image et attend qu'elle soit saine : si oui, la version est en ligne et vérifiée de l'extérieur ; sinon, il revient seul à la version précédente.</desc>
+                  <defs>
+                    <marker id="cd-f-client" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-client" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="cd-f-securite" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-securite" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="cd-f-donnee" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-donnee" d="M0,0 L10,5 L0,10 z"/></marker>
+                    <marker id="cd-f-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-direct" d="M0,0 L10,5 L0,10 z"/></marker>
+                  </defs>
+                  <rect class="zone" x="160" y="40" width="685" height="135" rx="12"/>
+                  <text class="zone-label" x="502" y="163" text-anchor="middle">GITHUB ACTIONS · CHAQUE ÉTAPE BLOQUE LA SUIVANTE</text>
+                  <rect class="zone" x="160" y="215" width="685" height="130" rx="12"/>
+                  <text class="zone-label" x="502" y="333" text-anchor="middle">SERVEUR · UNE MISE EN SERVICE À LA FOIS</text>
+
+                  <path class="lien lien--client" d="M140,95 H173" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--client" d="M285,95 H298" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--client" d="M410,95 H423" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--client" d="M535,95 H548" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--client" d="M660,95 H673" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--direct" d="M752,130 V195 H260 V233" marker-end="url(#cd-f-direct)"/>
+                  <text class="lien-label lien-label--direct" x="270" y="210">commande « api vX.Y.Z » seulement</text>
+                  <path class="lien lien--client" d="M345,262 H368" marker-end="url(#cd-f-client)"/>
+                  <path class="lien lien--donnee" d="M540,262 H563" marker-end="url(#cd-f-donnee)"/>
+                  <text class="lien-label" x="551" y="254" text-anchor="middle">oui</text>
+                  <path class="lien lien--securite" d="M455,290 V302 H765 V292" marker-end="url(#cd-f-securite)"/>
+                  <text class="lien-label" x="610" y="316" text-anchor="middle">non</text>
+
+                  <g class="noeud noeud--client"><rect x="20" y="65" width="120" height="60" rx="10"/><text x="80" y="91" text-anchor="middle">Développeur</text><text class="sous" x="80" y="109" text-anchor="middle">git tag vX.Y.Z</text></g>
+                  <g class="noeud noeud--app"><rect x="175" y="60" width="110" height="70" rx="8"/><text x="230" y="88" text-anchor="middle">1. Tests</text><text class="sous" x="230" y="106" text-anchor="middle">vrais services</text></g>
+                  <g class="noeud noeud--app"><rect x="300" y="60" width="110" height="70" rx="8"/><text x="355" y="88" text-anchor="middle">2. Contrôles</text><text class="sous" x="355" y="106" text-anchor="middle">main · inédite</text></g>
+                  <g class="noeud noeud--app"><rect x="425" y="60" width="110" height="70" rx="8"/><text x="480" y="88" text-anchor="middle">3. Image</text><text class="sous" x="480" y="106" text-anchor="middle">ghcr.io · sha256</text></g>
+                  <g class="noeud noeud--securite"><rect x="550" y="60" width="110" height="70" rx="8"/><text x="605" y="88" text-anchor="middle">4. Validation</text><text class="sous" x="605" y="106" text-anchor="middle">humaine</text></g>
+                  <g class="noeud noeud--app"><rect x="675" y="60" width="155" height="70" rx="8"/><text x="752" y="88" text-anchor="middle">5. Mise en service</text><text class="sous" x="752" y="106" text-anchor="middle">SSH, clé limitée</text></g>
+                  <g class="noeud noeud--app"><rect x="175" y="235" width="170" height="55" rx="10"/><text x="260" y="259" text-anchor="middle">kupanga-deployer</text><text class="sous" x="260" y="276" text-anchor="middle">pull · démarrage</text></g>
+                  <g class="noeud noeud--app"><rect x="370" y="235" width="170" height="55" rx="10"/><text x="455" y="259" text-anchor="middle">Saine en 5 min ?</text><text class="sous" x="455" y="276" text-anchor="middle">sonde de santé</text></g>
+                  <g class="noeud noeud--donnee"><rect x="565" y="235" width="130" height="55" rx="10"/><text x="630" y="259" text-anchor="middle">En ligne</text><text class="sous" x="630" y="276" text-anchor="middle">/version vérifiée</text></g>
+                  <g class="noeud noeud--securite"><rect x="705" y="235" width="125" height="55" rx="10"/><text x="767" y="259" text-anchor="middle">Retour auto</text><text class="sous" x="767" y="276" text-anchor="middle">version précédente</text></g>
+                </svg>
+              </div>
+              <figcaption class="archi-caption">Rien ne part en production sur un simple push : il faut une étiquette de version et une validation humaine. Une version publiée n'est jamais reconstruite, l'API et le front se livrent séparément, et un second workflow remet en service une image existante en un clic.</figcaption>
+            </figure>
+
+            <div class="featured-block-title archi">MISE EN PRODUCTION ET SÉCURITÉ</div>
+            <div class="spec-list">
+              <div class="spec-row">
+                <span class="spec-label">HÉBERGEMENT</span>
+                <div class="spec-value">Un VPS OVHcloud (2 vCPU, 4 Go) pour un pilote à petit budget.
+                  <ul class="spec-sub">
+                    <li><strong>Docker Compose</strong> : sept conteneurs aux images figées par empreinte, chacun avec un plafond de mémoire, une sonde de santé et un redémarrage automatique.</li>
+                    <li><strong>Domaine</strong> : DNS chez Cloudflare (proxy, TLS, HSTS), domaine et e-mails entrants chez OVHcloud.</li>
+                    <li><strong>Procédures</strong> : chaque étape de la mise en production écrite pas à pas, avec ses vérifications, et rejouable.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">RÉSEAU</span>
+                <div class="spec-value">Le serveur n'est joignable que par Cloudflare, en deux verrous indépendants.
+                  <ul class="spec-sub">
+                    <li><strong>Pare-feu</strong> : Docker contourne ufw pour les ports publiés ; une chaîne DOCKER-USER n'ouvre donc le 443 qu'aux adresses de Cloudflare, liste relue chaque semaine, construite à côté puis basculée d'un coup, et qui reste fermée si la mise à jour échoue.</li>
+                    <li><strong>Authenticated Origin Pulls</strong> : Caddy exige le certificat client de Cloudflare ; une connexion directe à l'adresse du serveur est refusée.</li>
+                    <li><strong>Interne</strong> : base, cache et stockage n'ont aucun port publié ; seul Caddy écoute sur Internet.</li>
+                    <li><strong>Vraie adresse du visiteur</strong> : transmise par Cloudflare puis Caddy, pour que les limites de tentatives visent l'attaquant et pas tout le monde ; vérifié sur deux réseaux.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">SERVEUR</span>
+                <div class="spec-value">Un système réduit au nécessaire.
+                  <ul class="spec-sub">
+                    <li><strong>SSH</strong> : clé uniquement, root interdit, comptes autorisés listés, fail2ban ; un compte de consultation n'a le droit de lancer qu'un script d'état en lecture seule.</li>
+                    <li><strong>Mises à jour</strong> : correctifs de sécurité installés automatiquement.</li>
+                    <li><strong>Conteneurs</strong> : utilisateurs non root, front en système de fichiers en lecture seule, Redis avec mot de passe, stockage S3 avec un compte de service limité à ses six espaces.</li>
+                    <li><strong>Secrets</strong> : générés sur le serveur, jamais dans le dépôt ni dans les images ; la clé de livraison ne peut lancer qu'une commande.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">NAVIGATEUR</span>
+                <div class="spec-value">En-têtes de sécurité sur toutes les réponses.
+                  <ul class="spec-sub">
+                    <li><strong>CSP</strong> : scripts limités aux fichiers de l'application et au bouton Google ; un script injecté ne s'exécute pas.</li>
+                    <li><strong>HSTS</strong>, X-Frame-Options, X-Content-Type-Options, Referrer-Policy et Permissions-Policy (caméra, micro et paiement coupés).</li>
+                    <li><strong>Cache</strong> : fichiers à empreinte gardés un an, service worker et index jamais mis en cache ; réponses de l'API et liens signés jamais gardés par Cloudflare.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">E-MAILS</span>
+                <div class="spec-value">Envoyés par le relais SMTP de Brevo, en STARTTLS exigé.
+                  <ul class="spec-sub">
+                    <li><strong>Domaine authentifié</strong> : DKIM, SPF et DMARC, pour arriver en boîte de réception et empêcher l'usurpation de l'adresse.</li>
+                    <li><strong>Fiabilité</strong> : la file d'e-mails de l'application garde chaque envoi jusqu'à sa réussite, même si le relais est indisponible.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">SUPERVISION</span>
+                <div class="spec-value">Trois points de vue, alertes par e-mail.
+                  <ul class="spec-sub">
+                    <li><strong>Sentry</strong> (région UE) : erreurs de l'API et traces ; jetons de signature et adresses e-mail masqués avant l'envoi, testé.</li>
+                    <li><strong>healthchecks.io</strong> : le serveur se signale toutes les 10 minutes (disque, mémoire, conteneurs, pare-feu) ; son silence déclenche aussi l'alerte.</li>
+                    <li><strong>UptimeRobot</strong> : le site et la santé de l'API vus d'Internet, toutes les 5 minutes.</li>
+                    <li><strong>Test de bout en bout</strong> : un bouton du back-office déclenche une erreur volontaire pour vérifier toute la chaîne d'alerte.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="spec-row">
+                <span class="spec-label">LIVRAISON</span>
+                <div class="spec-value">Par étiquette de version, avec validation humaine et retour automatique.
+                  <ul class="spec-sub">
+                    <li><strong>Garde-fous</strong> : tests sur de vrais services, étiquette obligatoirement sur main, version jamais reconstruite, empreinte de l'image affichée.</li>
+                    <li><strong>Retour arrière</strong> : automatique si la nouvelle version n'est pas saine en 5 minutes, manuel en un clic vers n'importe quelle version publiée.</li>
+                    <li><strong>Migrations</strong> : Flyway joue les migrations au démarrage ; une correction part en nouvelle version plutôt qu'en retour arrière.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
 
           </div>

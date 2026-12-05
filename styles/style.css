@@ -539,6 +539,7 @@ html[data-theme='dark'] .badge {
   --archi-donnee: #2a7fa8;
   --archi-externe: #c07a1e;
   --archi-direct: #9a4f9e;
+  --archi-securite: #b23a3a;
 }
 html[data-theme='dark'] {
   --archi-client: #74b394;
@@ -546,6 +547,7 @@ html[data-theme='dark'] {
   --archi-donnee: #6cbbe0;
   --archi-externe: #e8ad5c;
   --archi-direct: #cf8fd2;
+  --archi-securite: #ec8a84;
 }
 .archi {
   margin-top: 48px;
@@ -609,6 +611,9 @@ html[data-theme='dark'] {
 .archi .noeud--externe {
   --c: var(--archi-externe);
 }
+.archi .noeud--securite {
+  --c: var(--archi-securite);
+}
 .archi .noeud--externe rect {
   stroke-dasharray: 5 3;
 }
@@ -640,6 +645,9 @@ html[data-theme='dark'] {
 .archi .lien--externe {
   stroke: var(--archi-externe);
 }
+.archi .lien--securite {
+  stroke: var(--archi-securite);
+}
 .archi .lien--direct {
   stroke: var(--archi-direct);
   stroke-dasharray: 6 4;
@@ -655,6 +663,9 @@ html[data-theme='dark'] {
 }
 .archi .f-direct {
   fill: var(--archi-direct);
+}
+.archi .f-securite {
+  fill: var(--archi-securite);
 }
 .archi .lien-label {
   font-family: 'JetBrains Mono', monospace;
@@ -691,6 +702,9 @@ html[data-theme='dark'] {
 }
 .pastille--app {
   --c: var(--archi-app);
+}
+.pastille--securite {
+  --c: var(--archi-securite);
 }
 .pastille--donnee {
   --c: var(--archi-donnee);
